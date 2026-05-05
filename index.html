@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAIGA — Manitoba, Canadá</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Mono:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest:    #0b1a0e;
+    --deep:      #071209;
+    --pine:      #1a3d1f;
+    --moss:      #2d5c2e;
+    --fern:      #3d7a3e;
+    --sage:      #6aaa6b;
+    --lichen:    #a8c8a0;
+    --mist:      #c8ddc0;
+    --snow-bark: #e8ede0;
+    --amber:     #c8821a;
+    --amber-lt:  #e8a84a;
+    --bark:      #3a2010;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--snow-bark);
+    font-family: 'Libre Baskerville', serif;
+    overflow-x: hidden;
+  }
+
+  /* ══ NAV ══ */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 5vw;
+    background: rgba(7,18,9,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(106,170,107,0.12);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--lichen);
+    text-decoration: none;
+    opacity: 0.55;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--amber-lt); }
+
+  /* ══ HERO ══ */
+  #hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 7vw 9vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 30% 40%, #0f2a12 0%, var(--deep) 65%);
+  }
+
+  /* Layered forest silhouettes */
+  .forest-layer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  /* Mist effect */
+  .mist-layer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 35%;
+    background: linear-gradient(to top, rgba(168,200,160,0.06) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Floating particles (spores/snow) */
+  .particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: rgba(200,221,192,0.4);
+    border-radius: 50%;
+    animation: drift linear infinite;
+  }
+  .particle:nth-child(1)  { left:5%;  top:20%; animation-duration:18s; animation-delay:0s;   width:1px; height:1px; }
+  .particle:nth-child(2)  { left:15%; top:60%; animation-duration:24s; animation-delay:-6s;  }
+  .particle:nth-child(3)  { left:30%; top:10%; animation-duration:20s; animation-delay:-3s;  opacity:.6; }
+  .particle:nth-child(4)  { left:48%; top:40%; animation-duration:28s; animation-delay:-10s; width:1px; }
+  .particle:nth-child(5)  { left:65%; top:25%; animation-duration:22s; animation-delay:-2s;  }
+  .particle:nth-child(6)  { left:80%; top:55%; animation-duration:16s; animation-delay:-8s;  opacity:.5; }
+  .particle:nth-child(7)  { left:92%; top:15%; animation-duration:30s; animation-delay:-14s; width:1px; }
+  .particle:nth-child(8)  { left:22%; top:80%; animation-duration:19s; animation-delay:-5s;  }
+  .particle:nth-child(9)  { left:70%; top:70%; animation-duration:25s; animation-delay:-12s; opacity:.4; }
+  .particle:nth-child(10) { left:55%; top:5%;  animation-duration:21s; animation-delay:-7s;  }
+
+  @keyframes drift {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-80vh) translateX(30px); opacity: 0; }
+  }
+
+  /* Light rays */
+  .rays {
+    position: absolute;
+    inset: 0;
+    background:
+      conic-gradient(from 200deg at 75% -10%, rgba(200,130,26,0.06) 0deg, transparent 15deg),
+      conic-gradient(from 210deg at 60% -5%, rgba(200,130,26,0.04) 0deg, transparent 12deg),
+      conic-gradient(from 195deg at 85% -8%, rgba(200,130,26,0.03) 0deg, transparent 10deg);
+    pointer-events: none;
+    animation: rayPulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes rayPulse {
+    0%   { opacity: 0.6; }
+    100% { opacity: 1; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    animation: riseIn 1.4s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(50px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: var(--amber);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 13vw, 12rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    color: var(--snow-bark);
+    margin-bottom: 0.3em;
+  }
+  .hero-title .accent {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--sage);
+    display: block;
+    font-size: 0.55em;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.1em;
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    font-size: 1.1rem;
+    font-weight: 400;
+    line-height: 1.75;
+    color: var(--lichen);
+    margin: 1.5rem 0 2rem;
+  }
+
+  .hero-coords {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    color: var(--sage);
+    opacity: 0.55;
+  }
+
+  /* scroll hint */
+  .scroll-hint {
+    position: absolute;
+    bottom: 6vh;
+    right: 5vw;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: riseIn 2s 0.5s both;
+  }
+  .scroll-hint span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sage);
+    writing-mode: vertical-rl;
+    opacity: 0.45;
+  }
+  .scroll-tick {
+    width: 1px;
+    height: 55px;
+    background: linear-gradient(to bottom, var(--sage), transparent);
+    animation: tickPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes tickPulse {
+    0%,100% { opacity:0.25; transform:scaleY(0.8); }
+    50%      { opacity:0.7;  transform:scaleY(1); }
+  }
+
+  /* ══ STATS ══ */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    border-top: 1px solid rgba(106,170,107,0.15);
+    border-bottom: 1px solid rgba(106,170,107,0.15);
+  }
+  .stat-cell {
+    padding: 2.8rem 2.5rem;
+    border-right: 1px solid rgba(106,170,107,0.12);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    background: rgba(11,26,14,0.6);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-cell:hover { background: rgba(26,61,31,0.5); }
+  .stat-cell::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px; width: 0;
+    background: var(--amber);
+    transition: width 0.4s;
+  }
+  .stat-cell:hover::after { width: 100%; }
+  .stat-big {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: var(--mist);
+    line-height: 1;
+    display: block;
+  }
+  .stat-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--amber-lt);
+    text-transform: uppercase;
+  }
+  .stat-lbl {
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+    color: rgba(168,200,160,0.5);
+    font-style: italic;
+  }
+
+  /* ══ SECTIONS ══ */
+  section { padding: 7rem 7vw; }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    margin-bottom: 1rem;
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .eyebrow::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 30px;
+    background: var(--amber);
+    opacity: 0.5;
+  }
+
+  .section-h {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.08;
+    color: var(--snow-bark);
+    margin-bottom: 3.5rem;
+  }
+  .section-h em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--sage);
+  }
+
+  /* ══ OVERVIEW ══ */
+  #overview {
+    background: linear-gradient(160deg, #0b1a0e 0%, var(--deep) 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+  .overview-pull {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--lichen);
+    border-left: 2px solid var(--moss);
+    padding-left: 1.8rem;
+    margin-bottom: 2rem;
+  }
+  .overview-body {
+    font-size: 0.97rem;
+    line-height: 1.85;
+    color: rgba(168,200,160,0.65);
+  }
+  .overview-body p + p { margin-top: 1.2rem; }
+
+  /* ══ CARACTERÍSTICAS ══ */
+  #caracteristicas { background: var(--forest); }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1px;
+    background: rgba(106,170,107,0.08);
+    border: 1px solid rgba(106,170,107,0.1);
+  }
+  .char-card {
+    background: var(--forest);
+    padding: 2.5rem 2.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .char-card:hover { background: #0f2212; }
+  .char-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 3px;
+    background: var(--amber);
+    transition: width 0.4s;
+  }
+  .char-card:hover::before { width: 100%; }
+
+  .char-icon { font-size: 1.8rem; margin-bottom: 1rem; display: block; }
+  .char-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    margin-bottom: 1.2rem;
+  }
+  .char-list { list-style: none; }
+  .char-list li {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: rgba(168,200,160,0.62);
+    padding: 0.35rem 0 0.35rem 1.2rem;
+    border-bottom: 1px solid rgba(106,170,107,0.07);
+    position: relative;
+  }
+  .char-list li:last-child { border-bottom: none; }
+  .char-list li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--fern);
+    font-size: 1rem;
+  }
+
+  /* ══ CLIMA ══ */
+  #clima {
+    background: linear-gradient(170deg, var(--deep) 0%, #0b1a0e 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .season-cards { display: flex; flex-direction: column; gap: 1px; background: rgba(106,170,107,0.1); }
+  .season-card {
+    background: var(--forest);
+    padding: 1.6rem 2rem;
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    transition: background 0.25s;
+  }
+  .season-card:hover { background: #0f2212; }
+  .season-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    opacity: 0.7;
+  }
+  .season-bar-bg {
+    height: 10px;
+    background: rgba(106,170,107,0.1);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .season-bar {
+    height: 100%;
+    border-radius: 5px;
+  }
+  .bar-w { background: linear-gradient(90deg,#3a8abd,#8abde8); width:95%; }
+  .bar-sp { background: linear-gradient(90deg,#3d7a3e,#6aaa6b); width:45%; }
+  .bar-su { background: linear-gradient(90deg,#6aaa6b,#a8c8a0); width:30%; }
+  .bar-au { background: linear-gradient(90deg,#c8821a,#e8a84a); width:60%; }
+  .season-temp {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--mist);
+    white-space: nowrap;
+  }
+
+  .clima-facts { }
+  .clima-item {
+    padding: 1.6rem 0;
+    border-bottom: 1px solid rgba(106,170,107,0.1);
+  }
+  .clima-item:first-child { border-top: 1px solid rgba(106,170,107,0.1); }
+  .clima-item-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    margin-bottom: 0.4rem;
+    opacity: 0.75;
+  }
+  .clima-item-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--snow-bark);
+  }
+
+  /* ══ IMPACTOS ══ */
+  #impactos {
+    background: #060f07;
+    position: relative;
+    overflow: hidden;
+  }
+  #impactos::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(26,61,31,0.03) 0px,
+      rgba(26,61,31,0.03) 1px,
+      transparent 1px,
+      transparent 80px
+    );
+    pointer-events: none;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid rgba(106,170,107,0.1);
+  }
+  .impact-card {
+    padding: 2.5rem;
+    border-right: 1px solid rgba(106,170,107,0.1);
+    border-bottom: 1px solid rgba(106,170,107,0.1);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .impact-card:nth-child(even) { border-right: none; }
+  .impact-card:hover { background: rgba(26,61,31,0.25); }
+  .impact-n {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: rgba(106,170,107,0.06);
+    position: absolute;
+    top: 0.8rem; right: 1.5rem;
+    line-height: 1;
+  }
+  .impact-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #c85555;
+    margin-bottom: 0.9rem;
+  }
+  .impact-body {
+    font-size: 0.92rem;
+    line-height: 1.78;
+    color: rgba(168,200,160,0.58);
+    max-width: 400px;
+  }
+
+  /* ══ CURIOSIDADES ══ */
+  #curiosidades {
+    background: linear-gradient(180deg, #060f07 0%, var(--deep) 100%);
+  }
+  .curio-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1.5rem;
+  }
+  .curio-card {
+    padding: 2.2rem;
+    border: 1px solid rgba(106,170,107,0.1);
+    background: rgba(11,26,14,0.4);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .curio-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), var(--fern));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .curio-card:hover { border-color: rgba(106,170,107,0.25); background: rgba(26,61,31,0.3); }
+  .curio-card:hover::after { transform: scaleX(1); }
+  .curio-icon { font-size: 1.6rem; margin-bottom: 1rem; display: block; }
+  .curio-text {
+    font-size: 0.92rem;
+    line-height: 1.78;
+    color: rgba(168,200,160,0.65);
+  }
+  .curio-text strong { color: var(--mist); font-weight: 400; }
+
+  /* ══ FOOTER ══ */
+  footer {
+    background: var(--deep);
+    border-top: 1px solid rgba(106,170,107,0.1);
+    padding: 3rem 7vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--sage);
+  }
+  .footer-info {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sage);
+    opacity: 0.3;
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .divider {
+    margin: 0 7vw;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(106,170,107,0.18), transparent);
+  }
+
+  /* ══ FAUNA GALERIA ══ */
+  #fauna-galeria {
+    background: linear-gradient(180deg, var(--deep) 0%, #0b1a0e 100%);
+  }
+  .fauna-intro {
+    max-width: 600px;
+    font-size: 0.97rem;
+    line-height: 1.85;
+    color: rgba(168,200,160,0.6);
+    margin-bottom: 3.5rem;
+    font-style: italic;
+  }
+  .fauna-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .fauna-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(106,170,107,0.15);
+    overflow: hidden;
+    background: var(--forest);
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: pointer;
+  }
+  .fauna-card:hover {
+    border-color: rgba(200,130,26,0.45);
+    transform: translateY(-4px);
+  }
+  .fauna-photo-slot {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(145deg, #0e2212 0%, #0b1a0e 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .fauna-photo-slot::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1px dashed rgba(106,170,107,0.25);
+    pointer-events: none;
+  }
+  /* Corner accents */
+  .fauna-photo-slot::after {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px;
+    width: 18px; height: 18px;
+    border-top: 2px solid var(--amber);
+    border-left: 2px solid var(--amber);
+    pointer-events: none;
+  }
+  .slot-corner-br {
+    position: absolute;
+    bottom: 6px; right: 6px;
+    width: 18px; height: 18px;
+    border-bottom: 2px solid var(--amber);
+    border-right: 2px solid var(--amber);
+    pointer-events: none;
+  }
+  /* When image is placed inside .fauna-photo-slot, it will cover */
+  .fauna-photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+  .slot-placeholder-icon {
+    font-size: 2.8rem;
+    opacity: 0.25;
+    margin-bottom: 0.8rem;
+    z-index: 1;
+  }
+  .slot-placeholder-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    opacity: 0.4;
+    text-align: center;
+    z-index: 1;
+    padding: 0 1rem;
+    line-height: 1.6;
+  }
+  .slot-badge {
+    position: absolute;
+    top: 18px; left: 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    background: rgba(7,18,9,0.8);
+    padding: 3px 8px;
+    border: 1px solid rgba(200,130,26,0.3);
+    z-index: 2;
+  }
+  .fauna-info {
+    padding: 1.2rem 1.4rem 1.5rem;
+    border-top: 1px solid rgba(106,170,107,0.1);
+  }
+  .fauna-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--snow-bark);
+    margin-bottom: 0.2rem;
+  }
+  .fauna-sci {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    font-style: italic;
+    color: var(--sage);
+    opacity: 0.5;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+  }
+  .fauna-desc {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: rgba(168,200,160,0.5);
+  }
+  .fauna-tag-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .fauna-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.48rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border: 1px solid rgba(106,170,107,0.2);
+    color: var(--sage);
+    opacity: 0.7;
+    border-radius: 2px;
+  }
+
+  /* ══ PLUVIOSIDADE ══ */
+  #pluviosidade {
+    background: var(--forest);
+  }
+  .chart-wrap {
+    background: rgba(7,18,9,0.6);
+    border: 1px solid rgba(106,170,107,0.12);
+    padding: 2.5rem;
+    position: relative;
+  }
+  .chart-wrap canvas { display: block; }
+  .chart-legend {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lichen);
+    opacity: 0.65;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .pluvio-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 3rem;
+    align-items: start;
+  }
+  .pluvio-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid rgba(106,170,107,0.12);
+  }
+  .pluvio-stat {
+    padding: 1.4rem 1.8rem;
+    border-bottom: 1px solid rgba(106,170,107,0.1);
+    transition: background 0.2s;
+  }
+  .pluvio-stat:last-child { border-bottom: none; }
+  .pluvio-stat:hover { background: rgba(26,61,31,0.3); }
+  .pluvio-stat-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber-lt);
+    opacity: 0.7;
+    margin-bottom: 0.3rem;
+  }
+  .pluvio-stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--snow-bark);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .fauna-grid { grid-template-columns: repeat(2, 1fr); }
+    .pluvio-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .fauna-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    #overview, #clima { grid-template-columns: 1fr; gap: 3rem; }
+    .char-grid { grid-template-columns: 1fr 1fr; }
+    .curio-grid { grid-template-columns: 1fr 1fr; }
+    .stats-strip { grid-template-columns: 1fr 1fr; }
+    .impact-grid { grid-template-columns: 1fr; }
+    .impact-card { border-right: none; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .char-grid, .curio-grid, .stats-strip { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Biomas Mundiais</div>
+  <ul class="nav-links">
+    <li><a href="#overview">Visão Geral</a></li>
+    <li><a href="#caracteristicas">Características</a></li>
+    <li><a href="#clima">Clima</a></li>
+    <li><a href="#impactos">Impactos</a></li>
+    <li><a href="#curiosidades">Curiosidades</a></li>
+    <li><a href="#fauna-galeria">Fauna</a></li>
+    <li><a href="#pluviosidade">Chuvas</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="rays"></div>
+  <div class="particles">
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+  </div>
+
+  <!-- Forest SVG layers -->
+  <div class="forest-layer">
+    <svg viewBox="0 0 1440 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="width:100%;display:block;">
+      <!-- Back treeline (very dark) -->
+      <g fill="#081509" opacity="0.9">
+        <polygon points="0,400 30,280 60,400"/>
+        <polygon points="40,400 80,250 120,400"/>
+        <polygon points="100,400 140,260 180,400"/>
+        <polygon points="160,400 200,240 240,400"/>
+        <polygon points="220,400 270,220 320,400"/>
+        <polygon points="300,400 345,255 390,400"/>
+        <polygon points="380,400 420,230 460,400"/>
+        <polygon points="440,400 490,245 540,400"/>
+        <polygon points="520,400 560,215 600,400"/>
+        <polygon points="580,400 630,238 680,400"/>
+        <polygon points="660,400 710,220 760,400"/>
+        <polygon points="740,400 785,242 830,400"/>
+        <polygon points="820,400 865,225 910,400"/>
+        <polygon points="900,400 950,238 1000,400"/>
+        <polygon points="980,400 1025,215 1070,400"/>
+        <polygon points="1060,400 1110,245 1160,400"/>
+        <polygon points="1140,400 1185,230 1230,400"/>
+        <polygon points="1220,400 1270,248 1320,400"/>
+        <polygon points="1300,400 1345,220 1390,400"/>
+        <polygon points="1380,400 1420,255 1440,400"/>
+      </g>
+      <!-- Mid treeline -->
+      <g fill="#0a1c0b" opacity="0.95">
+        <polygon points="0,500 45,320 90,500"/>
+        <polygon points="60,500 110,295 160,500"/>
+        <polygon points="130,500 180,310 230,500"/>
+        <polygon points="200,500 255,280 310,500"/>
+        <polygon points="275,500 330,300 385,500"/>
+        <polygon points="355,500 405,285 455,500"/>
+        <polygon points="430,500 480,270 530,500"/>
+        <polygon points="505,500 560,295 615,500"/>
+        <polygon points="585,500 635,272 685,500"/>
+        <polygon points="655,500 710,290 765,500"/>
+        <polygon points="735,500 785,268 835,500"/>
+        <polygon points="810,500 860,285 910,500"/>
+        <polygon points="885,500 940,270 995,500"/>
+        <polygon points="960,500 1015,292 1070,500"/>
+        <polygon points="1040,500 1090,275 1140,500"/>
+        <polygon points="1115,500 1165,288 1215,500"/>
+        <polygon points="1190,500 1245,265 1300,500"/>
+        <polygon points="1270,500 1320,285 1370,500"/>
+        <polygon points="1350,500 1400,298 1440,500"/>
+      </g>
+      <!-- Front treeline (darkest) -->
+      <g fill="#071209">
+        <polygon points="0,500 55,340 110,500"/>
+        <polygon points="80,500 140,305 200,500"/>
+        <polygon points="170,500 230,328 290,500"/>
+        <polygon points="260,500 320,300 380,500"/>
+        <polygon points="350,500 415,318 480,500"/>
+        <polygon points="440,500 500,295 560,500"/>
+        <polygon points="530,500 595,320 660,500"/>
+        <polygon points="625,500 685,298 745,500"/>
+        <polygon points="715,500 775,315 835,500"/>
+        <polygon points="805,500 870,300 935,500"/>
+        <polygon points="900,500 960,318 1020,500"/>
+        <polygon points="990,500 1050,295 1110,500"/>
+        <polygon points="1080,500 1145,322 1210,500"/>
+        <polygon points="1175,500 1235,302 1295,500"/>
+        <polygon points="1265,500 1325,315 1385,500"/>
+        <polygon points="1360,500 1410,308 1440,500"/>
+      </g>
+      <!-- Snow on tree tips -->
+      <g fill="rgba(200,221,192,0.12)">
+        <polygon points="80,295 90,280 100,295"/>
+        <polygon points="255,270 270,255 285,270"/>
+        <polygon points="430,260 445,245 460,260"/>
+        <polygon points="560,262 575,247 590,262"/>
+        <polygon points="685,258 700,243 715,258"/>
+        <polygon points="785,255 800,240 815,255"/>
+        <polygon points="960,262 975,247 990,262"/>
+        <polygon points="1090,265 1105,250 1120,265"/>
+        <polygon points="1325,275 1340,260 1355,275"/>
+      </g>
+      <!-- Ground / forest floor -->
+      <rect x="0" y="480" width="1440" height="20" fill="#060e07"/>
+    </svg>
+  </div>
+
+  <div class="mist-layer"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Bioma 02 — Floresta Boreal</div>
+    <h1 class="hero-title">
+      <span class="accent">Floresta da</span>
+      Taiga
+    </h1>
+    <p class="hero-desc">O maior bioma terrestre do planeta — um oceano verde de coníferas que respira, filtra e sustenta o equilíbrio climático de toda a América do Norte.</p>
+    <div class="hero-coords">53°N 97°W — Manitoba, Canadá</div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-tick"></div>
+    <span>Explorar</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-cell">
+    <span class="stat-big">−50</span>
+    <span class="stat-unit">°C mín.</span>
+    <div class="stat-lbl">Temperatura de inverno</div>
+  </div>
+  <div class="stat-cell">
+    <span class="stat-big">850</span>
+    <span class="stat-unit">mm/ano</span>
+    <div class="stat-lbl">Precipitação em Manitoba</div>
+  </div>
+  <div class="stat-cell">
+    <span class="stat-big">10</span>
+    <span class="stat-unit">% do planeta</span>
+    <div class="stat-lbl">Cobertura da taiga global</div>
+  </div>
+  <div class="stat-cell">
+    <span class="stat-big">552</span>
+    <span class="stat-unit">mi. hectares</span>
+    <div class="stat-lbl">Floresta boreal no Canadá</div>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div>
+    <div class="eyebrow">Visão Geral</div>
+    <h2 class="section-h">A Floresta<br><em>que Respira</em></h2>
+    <blockquote class="overview-pull">
+      "A taiga não é silêncio — é o som profundo de um ecossistema que existe há milhões de anos, maior que qualquer civilização."
+    </blockquote>
+  </div>
+  <div>
+    <div class="overview-body">
+      <p>A taiga, ou floresta boreal, é o maior bioma terrestre contínuo da Terra, estendendo-se pelo norte do Canadá, Rússia, Escandinávia e Alasca. Dominada por coníferas como abetos, pinheiros e larício, é um ecossistema de rara resistência e importância climática global.</p>
+      <p>Manitoba, no coração do Canadá, representa perfeitamente a transição entre as pradarias ao sul e a floresta boreal ao norte. Mais de 100.000 lagos cobrem seu território — herança direta do recuo das geleiras ao fim do Pleistoceno. A fauna é extraordinariamente diversa para um clima tão severo.</p>
+      <p>O Canadá abriga 28% de toda a floresta boreal do mundo — e suas turfeiras (peatlands) armazenam mais carbono do que todas as florestas tropicais juntas. A taiga não é apenas bela: é um dos pilares invisíveis do equilíbrio do clima global.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CARACTERÍSTICAS -->
+<section id="caracteristicas">
+  <div class="eyebrow">Características Detalhadas</div>
+  <h2 class="section-h" style="margin-bottom:3rem">Flora, Fauna<br><em>& Ambiente</em></h2>
+  <div class="char-grid">
+
+    <div class="char-card">
+      <span class="char-icon">🐾</span>
+      <div class="char-label">Fauna</div>
+      <ul class="char-list">
+        <li>Alce — maior cervo do mundo, adaptado ao frio</li>
+        <li>Urso-negro e Urso-pardo — hibernam no inverno</li>
+        <li>Lince-do-canadá — predador especializado em lebres</li>
+        <li>Lobo-cinzento — predador de topo da taiga</li>
+        <li>Bisão-das-florestas — espécie ameaçada em Manitoba</li>
+        <li>Castor — engenheiro-chave do ecossistema</li>
+        <li>Caribu — migra grandes distâncias sazonalmente</li>
+        <li>Rica diversidade de aves: pica-paus, gaviões, corujas</li>
+      </ul>
+    </div>
+
+    <div class="char-card">
+      <span class="char-icon">🌲</span>
+      <div class="char-label">Flora</div>
+      <ul class="char-list">
+        <li>Picea — abetos negros e brancos, espécies dominantes</li>
+        <li>Pinus banksiana — adaptado a solos arenosos e fogo</li>
+        <li>Larix laricina — única conífera caducifólia da taiga</li>
+        <li>Abies balsamea — abeto-bálsamo aromático</li>
+        <li>Betula papyrifera — bétula-de-papel decídua</li>
+        <li>Populus tremuloides — álamo de crescimento rápido</li>
+        <li>Sub-bosque de mirtilos, salgueiros e musgos</li>
+        <li>Turfa — cobre 25–30% da zona boreal canadense</li>
+      </ul>
+    </div>
+
+    <div class="char-card">
+      <span class="char-icon">🪨</span>
+      <div class="char-label">Solo</div>
+      <ul class="char-list">
+        <li>Espodossolo (podzol) — ácido e pobre em nutrientes</li>
+        <li>Decomposição lenta — folhas acumulam no chão</li>
+        <li>Ácidos das agulhas lixiviam e empobrecem o solo</li>
+        <li>Permafrost no norte de Manitoba dificulta enraizamento</li>
+        <li>Turfeiras armazenam 60% do carbono do solo no Canadá</li>
+        <li>Musgos e líquens dominam o chão pela acidez</li>
+      </ul>
+    </div>
+
+    <div class="char-card">
+      <span class="char-icon">🌡️</span>
+      <div class="char-label">Clima</div>
+      <ul class="char-list">
+        <li>Clima subártico (Köppen: Dfc/Dfd)</li>
+        <li>Invernos: −20°C a −50°C em Manitoba</li>
+        <li>Verões curtos: 10°C a 21°C</li>
+        <li>Estação de crescimento: 50 a 100 dias/ano</li>
+        <li>Grandes amplitudes térmicas anuais</li>
+        <li>Nevadas intensas — acúmulo de 40–100 cm</li>
+      </ul>
+    </div>
+
+    <div class="char-card">
+      <span class="char-icon">⛰️</span>
+      <div class="char-label">Relevo</div>
+      <ul class="char-list">
+        <li>Planícies sobre o Escudo Canadense (rocha cristalina)</li>
+        <li>Mais de 100.000 lagos — herança das geleiras</li>
+        <li>Terreno pouco acidentado, moldado por glaciação</li>
+        <li>Turfeiras extensas nas planícies alagáveis</li>
+        <li>Altitudes modestas com depressões e zonas úmidas</li>
+      </ul>
+    </div>
+
+    <div class="char-card">
+      <span class="char-icon">🌧️</span>
+      <div class="char-label">Pluviosidade</div>
+      <ul class="char-list">
+        <li>300 a 850 mm/ano em Manitoba</li>
+        <li>Inverno dominado por nevadas intensas</li>
+        <li>Baixa evaporação cria clima úmido efetivo</li>
+        <li>Lagos sazonalmente congelados — degelo no verão</li>
+        <li>Turfeiras retêm água como esponjas naturais</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- CLIMA -->
+<section id="clima">
+  <div>
+    <div class="eyebrow">Perfil Climático</div>
+    <h2 class="section-h">As Quatro<br><em>Estações</em></h2>
+    <p style="color:rgba(168,200,160,0.5); margin-bottom:3rem; font-size:0.95rem; line-height:1.8; font-style:italic">
+      O ritmo da taiga é definido pelo inverno brutal e pelo verão brevíssimo — uma amplitude que poucos ecossistemas conseguem suportar.
+    </p>
+    <div class="season-cards">
+      <div class="season-card">
+        <div class="season-name">Inverno</div>
+        <div class="season-bar-bg"><div class="season-bar bar-w"></div></div>
+        <div class="season-temp">−20 a −50°C</div>
+      </div>
+      <div class="season-card">
+        <div class="season-name">Outono</div>
+        <div class="season-bar-bg"><div class="season-bar bar-au"></div></div>
+        <div class="season-temp">−5 a +10°C</div>
+      </div>
+      <div class="season-card">
+        <div class="season-name">Primavera</div>
+        <div class="season-bar-bg"><div class="season-bar bar-sp"></div></div>
+        <div class="season-temp">0 a +15°C</div>
+      </div>
+      <div class="season-card">
+        <div class="season-name">Verão</div>
+        <div class="season-bar-bg"><div class="season-bar bar-su"></div></div>
+        <div class="season-temp">+10 a +21°C</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clima-facts">
+    <div class="eyebrow" style="margin-bottom:3.5rem">Dados Climáticos</div>
+    <div class="clima-item">
+      <div class="clima-item-lbl">Classificação Köppen</div>
+      <div class="clima-item-val">Subártico — Dfc / Dfd</div>
+    </div>
+    <div class="clima-item">
+      <div class="clima-item-lbl">Crescimento vegetal</div>
+      <div class="clima-item-val">Apenas 50 a 100 dias por ano</div>
+    </div>
+    <div class="clima-item">
+      <div class="clima-item-lbl">Neve acumulada</div>
+      <div class="clima-item-val">40 a 100 cm no inverno</div>
+    </div>
+    <div class="clima-item">
+      <div class="clima-item-lbl">Incêndios naturais</div>
+      <div class="clima-item-val">Ciclo essencial para renovação da floresta</div>
+    </div>
+    <div class="clima-item">
+      <div class="clima-item-lbl">Horas de sol (verão)</div>
+      <div class="clima-item-val">Até 20h de luz solar por dia</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- IMPACTOS -->
+<section id="impactos">
+  <div class="eyebrow">Ameaças & Pressões</div>
+  <h2 class="section-h" style="margin-bottom:3rem">Impactos<br><em>Ambientais</em></h2>
+  <div class="impact-grid">
+    <div class="impact-card">
+      <div class="impact-n">01</div>
+      <div class="impact-tag">⚠ Exploração Madeireira</div>
+      <p class="impact-body">O corte seletivo e o desmatamento em larga escala destroem grandes extensões da floresta boreal anualmente. A regeneração natural demora décadas e a biodiversidade original raramente se recupera completamente.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-n">02</div>
+      <div class="impact-tag">⚠ Incêndios & Mudanças Climáticas</div>
+      <p class="impact-body">Invernos mais curtos e verões mais quentes aumentam dramaticamente a frequência e intensidade dos incêndios florestais. Em 2023, o Canadá registrou a pior temporada de incêndios de sua história.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-n">03</div>
+      <div class="impact-tag">⚠ Degelo das Turfeiras</div>
+      <p class="impact-body">As turfeiras boreais armazenam bilhões de toneladas de carbono acumulado por milênios. O degelo provocado pelo aquecimento libera esse carbono em forma de CO₂ e metano, acelerando o aquecimento global.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-n">04</div>
+      <div class="impact-tag">⚠ Mineração e Petróleo</div>
+      <p class="impact-body">A extração de petróleo das areias betuminosas de Alberta (próximas a Manitoba) é uma das operações industriais mais destrutivas do planeta, contaminando rios e destruindo áreas imensas de floresta boreal.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-n">05</div>
+      <div class="impact-tag">⚠ Declínio do Caribu</div>
+      <p class="impact-body">A fragmentação do habitat por estradas, linhas de transmissão e exploração mineral interrompe as rotas migratórias do caribu. Populações de várias sub-espécies estão em colapso em toda a zona boreal canadense.</p>
+    </div>
+    <div class="impact-card">
+      <div class="impact-n">06</div>
+      <div class="impact-tag">⚠ Espécies Invasoras</div>
+      <p class="impact-body">O besouro-do-pinheiro-do-oeste, favorecido por invernos mais amenos, tem matado milhões de pinheiros em toda a floresta boreal — um surto diretamente ligado às mudanças climáticas em curso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CURIOSIDADES -->
+<section id="curiosidades">
+  <div class="eyebrow">Sabia que?</div>
+  <h2 class="section-h">Fatos<br><em>Surpreendentes</em></h2>
+  <div class="curio-grid">
+    <div class="curio-card">
+      <span class="curio-icon">🌍</span>
+      <p class="curio-text">A taiga é o <strong>maior bioma terrestre do planeta</strong>, cobrindo cerca de 10% de toda a superfície da Terra — maior que todos os desertos do mundo juntos.</p>
+    </div>
+    <div class="curio-card">
+      <span class="curio-icon">🍂</span>
+      <p class="curio-text">As turfeiras do Canadá armazenam <strong>mais carbono do que todas as florestas tropicais juntas</strong> — e são indispensáveis para a estabilidade climática do planeta.</p>
+    </div>
+    <div class="curio-card">
+      <span class="curio-icon">🦌</span>
+      <p class="curio-text"><strong>70% das comunidades indígenas canadenses</strong> vivem dentro ou próximo à floresta boreal, mantendo uma relação cultural e de subsistência com o ecossistema há milênios.</p>
+    </div>
+    <div class="curio-card">
+      <span class="curio-icon">🏞️</span>
+      <p class="curio-text">Manitoba tem <strong>mais de 100.000 lagos</strong> — praticamente todos formados pelo recuo das geleiras no fim da última era glacial, há cerca de 10.000 anos.</p>
+    </div>
+    <div class="curio-card">
+      <span class="curio-icon">🐻</span>
+      <p class="curio-text">Churchill, em Manitoba, é conhecida como a <strong>"capital mundial do urso-polar"</strong> — centenas de ursos passam pela cidade anualmente enquanto aguardam o congelamento da Baía de Hudson.</p>
+    </div>
+    <div class="curio-card">
+      <span class="curio-icon">🔥</span>
+      <p class="curio-text">O pinho-de-jack (<em>Pinus banksiana</em>) tem cones que <strong>só abrem com o calor do fogo</strong> — ele evoluiu para depender de incêndios florestais para se reproduzir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAUNA GALERIA -->
+<section id="fauna-galeria">
+  <div class="eyebrow">Galeria de Fauna</div>
+  <h2 class="section-h">Animais da<br><em>Floresta Boreal</em></h2>
+  <p class="fauna-intro">
+    A taiga de Manitoba abriga uma fauna extraordinariamente adaptada ao frio extremo. Adicione suas fotos nos espaços reservados abaixo — basta substituir o espaço pelo caminho da imagem no código.
+  </p>
+  <div class="fauna-grid">
+
+    <!-- ANIMAL 1 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <!-- FOTO 1: Substitua a linha abaixo pelo caminho da sua imagem -->
+        <img src="https://imgs.search.brave.com/KCn4_kSUs-JVDBUNpeLPifd3UxRRG0lNJqRUGAnrcXc/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzLzdhLzMz/L2U2LzdhMzNlNjc3/NTk0OTdhNDE2ZDJk/YTA3MjgzYjlmMTM1/LmpwZw" alt="Alce">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Alce</div>
+        <div class="fauna-sci">Alces alces</div>
+        <div class="fauna-desc">O maior cervo do mundo. Seus longos membros permitem caminhar em nevascas profundas. Pode pesar até 700 kg.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Herbívoro</span>
+          <span class="fauna-tag">700 kg</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 2 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <img src="https://imgs.search.brave.com/UbsH3lm8BKU7u-yyRkOR65VQSll8C5zMkn26sWJM9Ps/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTM2/MzIwOTk5NC9wdC9m/b3RvL2JsYWNrLWJl/YXItc3RhbmRpbmcu/anBnP3M9NjEyeDYx/MiZ3PTAmaz0yMCZj/PVBXam5OdG5TWXN1/UTVsRnV0c3pxSl9Z/VXlTM0phVEpkcWU1/YTZBblJrUkE9" alt="Urso-negro">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Urso-negro</div>
+        <div class="fauna-sci">Ursus americanus</div>
+        <div class="fauna-desc">Hiberna até 7 meses por ano. Onívoro oportunista, essencial para dispersar sementes na floresta boreal.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Onívoro</span>
+          <span class="fauna-tag">Hibernação</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 3 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <!-- FOTO 3: Substitua a linha abaixo pelo caminho da sua imagem -->
+        <img src="https://imgs.search.brave.com/No2dSo782YnTE7vFL-18UycurRoMHLP5_h_VodJDetw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zMi1v/Z2xvYm8uZ2xiaW1n/LmNvbS9Nam9ZQ3Jy/eVV3eDRGOUprYW1W/UUNoa1JaT3M9LzB4/MDo3MjB4NzIwLzk4/NHgwL3NtYXJ0L2Zp/bHRlcnM6c3RyaXBf/aWNjKCkvaS5zMy5n/bGJpbWcuY29tL3Yx/L0FVVEhfZGEwMjU0/NzRjMGM0NGVkZDk5/MzMyZGRkYjA5Y2Fi/ZTgvaW50ZXJuYWxf/cGhvdG9zL2JzLzIw/MjQvWi9jL3NQeHVB/dFRzdU52alBCcnZw/ZXRRL2NoaXRhcy5q/cGc" alt="Lince-do-canadá">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Lince-do-canadá</div>
+        <div class="fauna-sci">Lynx canadensis</div>
+        <div class="fauna-desc">Predador furtivo especializado na lebre-ártica. Suas patas largas funcionam como raquetes na neve.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Carnívoro</span>
+          <span class="fauna-tag">Noturno</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 4 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <img src="https://imgs.search.brave.com/r70zjHlvOQlGruuYHzmIb1EtCBivlEKV7admC5noOAw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvNTIz/NzU3NjM4L3B0L2Zv/dG8vZ3JheS13b2xm/LW9uLXNub3d5LXJv/Y2suanBnP3M9NjEy/eDYxMiZ3PTAmaz0y/MCZjPU5kVXE1SGhL/Um0yQ3hSa2dWY3pY/THl4amxjZUozLTBh/YlNNNERiYzBLcms9" alt="Lobo-cinzento">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Lobo-cinzento</div>
+        <div class="fauna-sci">Canis lupus</div>
+        <div class="fauna-desc">Predador de topo que regula populações de alce e caribu. Vive em alcateias com hierarquia social complexa.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Carnívoro</span>
+          <span class="fauna-tag">Social</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 5 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <img src="https://imgs.search.brave.com/vP6p30wMbzMtcWtMtKet3K8dh-fYPtFqwrPPepCuX10/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91cGxv/YWQud2lraW1lZGlh/Lm9yZy93aWtpcGVk/aWEvY29tbW9ucy82/LzZiL0FtZXJpY2Fu/X0JlYXZlci5qcGc" alt="Castor">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Castor</div>
+        <div class="fauna-sci">Castor canadensis</div>
+        <div class="fauna-desc">Engenheiro do ecossistema: suas represas criam lagoas que beneficiam dezenas de outras espécies da taiga.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Herbívoro</span>
+          <span class="fauna-tag">Engenheiro</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 6 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Ave</div>
+        <img src="https://imgs.search.brave.com/M4PNehLLnVJCNRzuvIpugL3NHECXarEMAvlKg35n0s8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9iaW9k/aXZlcnNpdHkuZWFy/dGhhdGhvbWUub3Jn/L3NwZWNpZXMvYnVi/by12aXJnaW5pYW51/cy9idWJvLXZpcmdp/bmlhbnVzLWZlYXR1/cmVkLWNyZWRpdC1i/cmVuZGFuLWxhbGx5/X2h1YzNlZWUzMzM3/MTllNmQ3NDA4M2U1/ZWEyMDZlODFhNGJf/MjMwOTk5N182MDB4/MF9yZXNpemVfcTc1/X2gyX2JveC53ZWJw" alt="Coruja-grande-orelhuda">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Coruja-grande</div>
+        <div class="fauna-sci">Bubo virginianus</div>
+        <div class="fauna-desc">Maior coruja das Américas. Predadora noturna que caça sob metros de neve usando apenas a audição.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Carnívoro</span>
+          <span class="fauna-tag">Noturna</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 7 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <img src="https://imgs.search.brave.com/0D83Bwoug9hcQS_Z-MaOBe2k1iR6bVmRWBdfhD1gnSc/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9ucGxp/bWFnZXMuaW5mcmFk/b3h4cy5jb20vY2Fj/aGUvcGNhY2hlMi8w/MTA3ODk2NC5qcGc" alt="Caribu">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Caribu</div>
+        <div class="fauna-sci">Rangifer tarandus</div>
+        <div class="fauna-desc">Realiza migrações de até 5.000 km por ano — a maior migração terrestre do hemisfério norte.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Herbívoro</span>
+          <span class="fauna-tag">Migratório</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMAL 8 -->
+    <div class="fauna-card">
+      <div class="fauna-photo-slot">
+        <div class="slot-badge">Mamífero</div>
+        <img src="https://imgs.search.brave.com/UF_6lBUKCsicNBZfUMmbHbByBT4heyPXOJjWjMf0KlM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvNTA1/NTAzNzY3L3B0L2Zv/dG8vYmlzJUMzJUEz/by5qcGc_cz02MTJ4/NjEyJnc9MCZrPTIw/JmM9QzB5RUpJdzIw/MFZncFFfVE1WdVNN/UG9sWWp4Y1E4TktE/RXhhbElJUVJmWT0" alt="Bisão-das-florestas">
+        <div class="slot-corner-br"></div>
+      </div>
+      <div class="fauna-info">
+        <div class="fauna-name">Bisão-das-florestas</div>
+        <div class="fauna-sci">Bison bison athabascae</div>
+        <div class="fauna-desc">Subespécie ameaçada reintroduzida em Manitoba. Maior mamífero terrestre da América do Norte.</div>
+        <div class="fauna-tag-row">
+          <span class="fauna-tag">Ameaçado</span>
+          <span class="fauna-tag">900 kg</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PLUVIOSIDADE -->
+<section id="pluviosidade">
+  <div class="eyebrow">Dados Hídricos</div>
+  <h2 class="section-h" style="margin-bottom:3rem">Pluviosidade<br><em>Mensal</em></h2>
+  <div class="pluvio-layout">
+    <div>
+      <div class="chart-wrap">
+        <canvas id="rainChart" height="320"></canvas>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#6aaa6b"></div>
+            Precipitação (mm)
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#c8821a; border-radius:0"></div>
+            Neve equivalente (mm)
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pluvio-stats">
+      <div class="pluvio-stat">
+        <div class="pluvio-stat-lbl">Total anual</div>
+        <div class="pluvio-stat-val">~520 mm/ano</div>
+      </div>
+      <div class="pluvio-stat">
+        <div class="pluvio-stat-lbl">Mês mais chuvoso</div>
+        <div class="pluvio-stat-val">Julho — 80 mm</div>
+      </div>
+      <div class="pluvio-stat">
+        <div class="pluvio-stat-lbl">Mês mais seco</div>
+        <div class="pluvio-stat-val">Fevereiro — 10 mm</div>
+      </div>
+      <div class="pluvio-stat">
+        <div class="pluvio-stat-lbl">Precipitação como neve</div>
+        <div class="pluvio-stat-val">Out–Abr (≈ 45%)</div>
+      </div>
+      <div class="pluvio-stat">
+        <div class="pluvio-stat-lbl">Acúmulo de neve</div>
+        <div class="pluvio-stat-val">40 a 100 cm</div>
+      </div>
+      <div class="pluvio-stat">
+        <div class="pluvio-stat-lbl">Classificação hídrica</div>
+        <div class="pluvio-stat-val">Semi-úmido subártico</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Taiga</div>
+  <div class="footer-info">
+    Emanuel Rodrigues, BECA P1 - Biomas Mundiais — Trabalho de Ciências do Meio Ambiente<br>
+    Manitoba · Canadá · 53°N 97°W
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('rainChart').getContext('2d');
+
+  // Manitoba boreal zone — monthly precipitation data (mm)
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const rain   = [15, 10, 18, 28, 45, 70, 80, 72, 48, 30, 20, 14]; // chuva/neve líquida
+  const snow   = [38, 28, 30, 18,  5,  0,  0,  0,  4, 22, 40, 42]; // neve equivalente mm
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'Precipitação (mm)',
+          data: rain,
+          backgroundColor: 'rgba(106,170,107,0.75)',
+          borderColor: 'rgba(106,170,107,1)',
+          borderWidth: 1,
+          borderRadius: 2,
+          order: 2,
+        },
+        {
+          label: 'Neve equivalente (mm)',
+          data: snow,
+          type: 'line',
+          borderColor: '#c8821a',
+          backgroundColor: 'rgba(200,130,26,0.08)',
+          borderWidth: 2,
+          pointBackgroundColor: '#c8821a',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.4,
+          fill: true,
+          order: 1,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(7,18,9,0.95)',
+          borderColor: 'rgba(106,170,107,0.3)',
+          borderWidth: 1,
+          titleColor: '#e8a84a',
+          bodyColor: '#a8c8a0',
+          titleFont: { family: 'DM Mono', size: 11 },
+          bodyFont:  { family: 'Libre Baskerville', size: 12 },
+          padding: 12,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} mm`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(106,170,107,0.06)', drawBorder: false },
+          ticks: {
+            color: 'rgba(168,200,160,0.5)',
+            font: { family: 'DM Mono', size: 10 }
+          },
+          border: { display: false }
+        },
+        y: {
+          grid: { color: 'rgba(106,170,107,0.08)', drawBorder: false },
+          ticks: {
+            color: 'rgba(168,200,160,0.45)',
+            font: { family: 'DM Mono', size: 10 },
+            callback: v => v + ' mm'
+          },
+          border: { display: false },
+          beginAtZero: true,
+          max: 100
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
